@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>听障求职者被拒原因-动态嵌套饼图</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+  <style>
+    * {margin:0;padding:0;box-sizing:border-box}
+    html,body {width:100%;height:100%;overflow:hidden;background:transparent}
+    #main {width:100%;height:100%}
+  </style>
+</head>
+<body>
+<div id="main"></div>
+
+<script>
+const chartDom = document.getElementById('main');
+const myChart = echarts.init(chartDom);
+
+const option = {
+  backgroundColor: 'transparent',
+  tooltip: {
+    trigger: 'item',
+    formatter: '{a} <br/>{b}: {c}% ({d}%)'
+  },
+  legend: {
+    data: [
+      '岗位需语音通话',
+      '企业无无障碍配套',
+      '用工偏见与风险担忧',
+      '其他客观因素'
+    ]
+  },
+  // 新配色：#c8de88 #fde9d1 #ffcfaf #ffaf22
+  color: ['#c8de88', '#fde9d1', '#ffcfaf', '#ffaf22'],
+  series: [
+    {
+      name: '被拒原因总览',
+      type: 'pie',
+      selectedMode: 'single',
+      radius: [0, '30%'],
+      label: {
+        position: 'inner',
+        fontSize: 14
+      },
+      labelLine: {
+        show: false
+      },
+      data: [
+        { value: 67.4, name: '岗位需语音通话', selected: true },
+        { value: 18.6, name: '企业无无障碍配套' },
+        { value: 11.2, name: '用工偏见与风险担忧' },
+        { value: 2.8, name: '其他客观因素' }
+      ]
+    },
+    {
+      name: '被拒原因明细',
+      type: 'pie',
+      radius: ['45%', '60%'],
+      labelLine: {
+        length: 30
+      },
+      label: {
+        formatter: '{a|{a}}{abg|}\n{hr|}\n  {b|{b}：}{c}%  {per|{d}%}  ',
+        backgroundColor: '#F6F8FC',
+        borderColor: '#8C8D8E',
+        borderWidth: 1,
+        borderRadius: 4,
+        rich: {
+          a: {
+            color: '#6E7079',
+            lineHeight: 22,
+            align: 'center'
+          },
+          hr: {
+            borderColor: '#8C8D8E',
+            width: '100%',
+            borderWidth: 1,
+            height: 0
+          },
+          b: {
+            color: '#4C5058',
+            fontSize: 14,
+            fontWeight: 'bold',
+            lineHeight: 33
+          },
+          per: {
+            color: '#fff',
+            backgroundColor: '#4C5058',
+            padding: [3, 4],
+            borderRadius: 4
+          }
+        }
+      },
+      data: [
+        { value: 67.4, name: '岗位需语音通话' },
+        { value: 18.6, name: '企业无无障碍配套' },
+        { value: 11.2, name: '用工偏见与风险担忧' },
+        { value: 2.8, name: '其他客观因素' }
+      ]
+    }
+  ]
+};
+
+myChart.setOption(option);
+
+// 自动轮播逻辑
+let currentIndex = 0;
+const dataLen = option.series[0].data.length;
+let timer = null;
+const intervalTime = 3000;
+
+function autoPlay() {
+  myChart.dispatchAction({type: 'downplay', seriesIndex: 0});
+  myChart.dispatchAction({type: 'downplay', seriesIndex: 1});
+
+  myChart.dispatchAction({type: 'highlight', seriesIndex: 0, dataIndex: currentIndex});
+  myChart.dispatchAction({type: 'highlight', seriesIndex: 1, dataIndex: currentIndex});
+  myChart.dispatchAction({type: 'showTip', seriesIndex: 0, dataIndex: currentIndex});
+
+  currentIndex = (currentIndex + 1) % dataLen;
+}
+
+timer = setInterval(autoPlay, intervalTime);
+
+// 鼠标悬浮暂停、移出恢复轮播
+myChart.on('mouseover', () => {
+  clearInterval(timer);
+  timer = null;
+});
+myChart.on('mouseout', () => {
+  if (!timer) timer = setInterval(autoPlay, intervalTime);
+});
+
+// 窗口自适应
+window.addEventListener('resize', () => myChart.resize());
+</script>
+</body>
+</html>
